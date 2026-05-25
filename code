@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simon Says Game</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 400px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        #status {
+            margin-bottom: 20px;
+            color: #222;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(2, 150px);
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn {
+            width: 150px;
+            height: 150px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .red {
+            background: #ff4d4d;
+        }
+
+        .yellow {
+            background: #ffd633;
+        }
+
+        .green {
+            background: #4dff88;
+        }
+
+        .blue {
+            background: #4da6ff;
+        }
+
+        .flash {
+            opacity: 0.4;
+            transform: scale(0.95);
+        }
+
+        .game-over {
+            background: #ffcccc !important;
+        }
+
+        #score {
+            margin-top: 20px;
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .footer {
+            margin-top: 15px;
+            color: #777;
+            font-size: 14px;
+        }
+
+        @media(max-width: 500px) {
+            .container {
+                width: 95%;
+            }
+
+            .game-board {
+                grid-template-columns: repeat(2, 120px);
+            }
+
+            .btn {
+                width: 120px;
+                height: 120px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>🎮 Simon Says Game</h1>
+        <p>Remember and repeat the color sequence</p>
+
+        <h2 id="status">Press Any Key to Start</h2>
+
+        <div class="game-board">
+            <button class="btn red" id="red"></button>
+            <button class="btn yellow" id="yellow"></button>
+            <button class="btn green" id="green"></button>
+            <button class="btn blue" id="blue"></button>
+        </div>
+
+        <div id="score">Score: 0</div>
+
+        <div class="footer">
+            Built with HTML, CSS & JavaScript
+        </div>
+    </div>
+
+    <script>
+        const colors = ["red", "yellow", "green", "blue"];
+
+        let gameSequence = [];
+        let userSequence = [];
+        let level = 0;
+        let started = false;
+
+        const statusText = document.getElementById("status");
+        const scoreText = document.getElementById("score");
+
+        document.addEventListener("keydown", () => {
+            if (!started) {
+                startGame();
+            }
+        });
+
+        function startGame() {
+            started = true;
+            level = 0;
+            gameSequence = [];
+            userSequence = [];
+
+            statusText.innerText = "Game Started!";
+            nextLevel();
+        }
+
+        function nextLevel() {
+            userSequence = [];
+            level++;
+
+            statusText.innerText = `Level ${level}`;
+            scoreText.innerText = `Score: ${level - 1}`;
+
+            const randomColor =
+                colors[Math.floor(Math.random() * colors.length)];
+
+            gameSequence.push(randomColor);
+
+            playSequence();
+        }
+
+        function playSequence() {
+            let i = 0;
+
+            const interval = setInterval(() => {
+
+                flashButton(gameSequence[i]);
+
+                i++;
+
+                if (i >= gameSequence.length) {
+                    clearInterval(interval);
+                }
+
+            }, 700);
+        }
+
+        function flashButton(color) {
+            const button = document.getElementById(color);
+
+            button.classList.add("flash");
+
+            setTimeout(() => {
+                button.classList.remove("flash");
+            }, 300);
+        }
+
+        document.querySelectorAll(".btn")
+            .forEach(button => {
+
+                button.addEventListener("click", () => {
+
+                    if (!started) return;
+
+                    const clickedColor = button.id;
+
+                    userSequence.push(clickedColor);
+
+                    flashButton(clickedColor);
+
+                    checkAnswer(userSequence.length - 1);
+                });
+            });
+
+        function checkAnswer(index) {
+
+            if (userSequence[index] !== gameSequence[index]) {
+                gameOver();
+                return;
+            }
+
+            if (userSequence.length === gameSequence.length) {
+
+                setTimeout(() => {
+                    nextLevel();
+                }, 1000);
+            }
+        }
+
+        function gameOver() {
+
+            document.body.classList.add("game-over");
+
+            setTimeout(() => {
+                document.body.classList.remove("game-over");
+            }, 400);
+
+            statusText.innerHTML =
+                `❌ Game Over! Final Score: <b>${level - 1}</b><br>Press Any Key to Restart`;
+
+            started = false;
+        }
+    </script>
+
+</body>
+</html>
